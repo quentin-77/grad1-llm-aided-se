@@ -85,13 +85,16 @@ class WatermarkTool:
             draw = ImageDraw.Draw(image)
             
             # 尝试加载字体，如果失败则使用默认字体
+            script_dir = os.path.dirname(__file__)
+            font_filename = "NotoSansSC-VariableFont_wght.ttf"
+            font_path = os.path.join(script_dir, font_filename)
+            
             try:
-                font = ImageFont.truetype("/System/Library/Fonts/Arial.ttf", font_size)
-            except:
-                try:
-                    font = ImageFont.truetype("/System/Library/Fonts/Helvetica.ttc", font_size)
-                except:
-                    font = ImageFont.load_default()
+                font = ImageFont.truetype(font_path, font_size)
+            except IOError:
+                print(f"错误：无法在路径 '{font_path}' 找到字体文件。")
+                print("将使用默认字体，这可能导致中文字符显示为方框。")
+                font = ImageFont.load_default()
             
             # 获取文本尺寸
             bbox = draw.textbbox((0, 0), watermark_text, font=font)
@@ -179,7 +182,7 @@ class WatermarkTool:
 def main():
     parser = argparse.ArgumentParser(description='图片水印工具 - 从EXIF信息提取拍摄时间作为水印')
     parser.add_argument('input_dir', help='输入图片目录路径')
-    parser.add_argument('--font-size', type=int, default=24, help='字体大小 (默认: 24)')
+    parser.add_argument('--font-size', type=int, default=100, help='字体大小 (默认: 100)')
     parser.add_argument('--color', default='white', help='水印颜色 (默认: white)')
     parser.add_argument('--position', choices=['top-left', 'top-right', 'bottom-left', 'bottom-right', 'center'], 
                        default='bottom-right', help='水印位置 (默认: bottom-right)')
